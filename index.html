@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar Consequence Engine | SaaS Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon"><i data-lucide="brain"></i></span>
+                    <span class="logo-text">Consequence<span class="highlight">.</span></span>
+                </div>
+                <button class="mobile-close-btn" id="mobileCloseBtn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-page="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#tasks" class="nav-item" data-page="tasks">
+                    <i data-lucide="check-square"></i>
+                    <span>Tasks & Flow</span>
+                </a>
+                <a href="#calendar" class="nav-item" data-page="calendar">
+                    <i data-lucide="calendar"></i>
+                    <span>Defender Calendar</span>
+                </a>
+                <a href="#analytics" class="nav-item" data-page="analytics">
+                    <i data-lucide="bar-chart-2"></i>
+                    <span>Delay Detective</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">JD</div>
+                    <div class="user-info">
+                        <span class="user-name">Jane Doe</span>
+                        <span class="user-role">Product Director</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="project-selector-wrapper">
+                        <label for="projectSelector" class="selector-label">Active Initiative:</label>
+                        <select id="projectSelector" class="project-select">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <!-- Global Status Badges -->
+                    <div class="status-indicator-badge risk-badge" id="globalRiskBadge">
+                        <i data-lucide="alert-triangle"></i>
+                        <span>Risk Score: <strong id="globalRiskVal">0</strong></span>
+                    </div>
+                    <div class="status-indicator-badge focus-badge" id="globalFocusBadge">
+                        <i data-lucide="shield-alert"></i>
+                        <span>Focus Score: <strong id="globalFocusVal">100</strong></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Container -->
+            <div class="page-viewport">
+                
+                <!-- 1. DASHBOARD PAGE -->
+                <section id="dashboard" class="page-section active">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Initiative Dashboard</h1>
+                            <p class="page-subtitle">Real-time scheduling risk analysis and bottleneck predictions.</p>
+                        </div>
+                        <button class="btn btn-primary" id="btnQuickAddTask">
+                            <i data-lucide="plus"></i>
+                            <span>New Task</span>
+                        </button>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid">
+                        <div class="card metric-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Consequence Risk Index</span>
+                                <span class="metric-icon danger"><i data-lucide="alert-triangle"></i></span>
+                            </div>
+                            <div class="metric-body">
+                                <div class="gauge-container">
+                                    <div class="gauge-value" id="dashRiskScore">0</div>
+                                    <div class="gauge-label">Out of 100</div>
+                                </div>
+                                <div class="metric-trend" id="dashRiskTrend">
+                                    No immediate downstream delay risks.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card metric-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Focus Time Score</span>
+                                <span class="metric-icon primary"><i data-lucide="clock"></i></span>
+                            </div>
+                            <div class="metric-body">
+                                <div class="gauge-container">
+                                    <div class="gauge-value" id="dashFocusScore">100</div>
+                                    <div class="gauge-label">Out of 100</div>
+                                </div>
+                                <div class="metric-trend" id="dashFocusTrend">
+                                    Meetings occupy 20% of engineering bandwidth.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card metric-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Downstream Bottlenecks</span>
+                                <span class="metric-icon warning"><i data-lucide="activity"></i></span>
+                            </div>
+                            <div class="metric-body text-center">
+                                <div class="large-number" id="dashBottlenecks">0</div>
+                                <div class="metric-label">Active blocked paths</div>
+                                <div class="metric-trend text-warning" id="dashBottlenecksText">
+                                    All dependencies are clear.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card metric-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Est. Launch Impact</span>
+                                <span class="metric-icon success" id="dashLaunchImpactIcon"><i data-lucide="calendar"></i></span>
+                            </div>
+                            <div class="metric-body text-center">
+                                <div class="large-number" id="dashLaunchImpact">On Time</div>
+                                <div class="metric-label">Project Launch Date</div>
+                                <div class="metric-trend" id="dashLaunchImpactText">
+                                    Targeting Oct 15, 2026.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Layout Section -->
+                    <div class="dashboard-layout">
+                        <!-- Left Panel: Ripple Feed & Simulation -->
+                        <div class="dashboard-main card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">Live Consequence Ticker</h3>
+                                    <p class="card-subtitle">Real-time ripple effects predicted from current schedule slippages.</p>
+                                </div>
+                                <span class="badge badge-pulse" id="tickerStatusBadge">Live Simulator</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="consequence-feed" id="consequenceFeed">
+                                    <!-- Dynamic feed items -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Smart Defenders -->
+                        <div class="dashboard-side">
+                            <!-- Focus Defender Widget -->
+                            <div class="card focus-defender-widget mb-4">
+                                <div class="card-header border-none pb-0">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="widget-icon primary"><i data-lucide="shield-alert"></i></div>
+                                        <div>
+                                            <h4 class="widget-title">Focus Defender Tips</h4>
+                                            <p class="widget-subtitle">Meeting overload suggestions</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body pt-3">
+                                    <div class="widget-tip-list" id="dashFocusTips">
+                                        <!-- Dynamic tips -->
+                                    </div>
+                                    <button class="btn btn-outline btn-sm w-100 mt-3 nav-trigger" data-target="calendar">
+                                        Go to Calendar Defender
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Delay Detective Widget -->
+                            <div class="card delay-detective-widget">
+                                <div class="card-header border-none pb-0">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="widget-icon warning"><i data-lucide="brain"></i></div>
+                                        <div>
+                                            <h4 class="widget-title">Delay Detective Insight</h4>
+                                            <p class="widget-subtitle">Bottleneck analysis</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body pt-3">
+                                    <div id="dashDetectiveInsight">
+                                        <!-- Dynamic insight -->
+                                    </div>
+                                    <button class="btn btn-outline btn-sm w-100 mt-3 nav-trigger" data-target="analytics">
+                                        Investigate Root Causes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. TASKS & FLOW PAGE -->
+                <section id="tasks" class="page-section">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Tasks & Dependency Flow</h1>
+                            <p class="page-subtitle">Configure scheduling timelines, introduce delays, and observe downstream projections.</p>
+                        </div>
+                        <button class="btn btn-primary" id="btnAddTask">
+                            <i data-lucide="plus"></i>
+                            <span>Add Task</span>
+                        </button>
+                    </div>
+
+                    <div class="row">
+                        <!-- Tasks List -->
+                        <div class="col-8">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Initiative Timeline & Dependency Map</h3>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="tasks-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Task Name</th>
+                                                <th>Team</th>
+                                                <th>Schedule</th>
+                                                <th>Delay (Days)</th>
+                                                <th>Downstream Risk</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tasksTableBody">
+                                            <!-- Dynanimcally loaded tasks -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar simulator detail panel -->
+                        <div class="col-4">
+                            <div class="card sticky-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Impact Simulator</h3>
+                                    <p class="card-subtitle">Select a task or adjust sliders to run dependency path tests.</p>
+                                </div>
+                                <div class="card-body" id="simulatorPanel">
+                                    <div class="empty-state">
+                                        <i data-lucide="mouse-pointer-click"></i>
+                                        <p>Select a task or slide a delay bar to begin testing consequences.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. FOCUS DEFENDER CALENDAR PAGE -->
+                <section id="calendar" class="page-section">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Focus Time Defender</h1>
+                            <p class="page-subtitle">Shield your team from meeting overload. Block uninterrupted focus windows.</p>
+                        </div>
+                        <div class="calendar-controls">
+                            <span class="focus-rating-pill" id="calFocusMetric">Focus Level: High</span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Main Calendar -->
+                        <div class="col-9">
+                            <div class="card">
+                                <div class="calendar-header-toolbar">
+                                    <button class="btn btn-icon btn-outline" id="prevMonthBtn"><i data-lucide="chevron-left"></i></button>
+                                    <h2 class="calendar-month-year" id="calendarMonthYear">October 2026</h2>
+                                    <button class="btn btn-icon btn-outline" id="nextMonthBtn"><i data-lucide="chevron-right"></i></button>
+                                </div>
+                                <div class="calendar-grid-container">
+                                    <div class="calendar-weekdays">
+                                        <div>Sun</div>
+                                        <div>Mon</div>
+                                        <div>Tue</div>
+                                        <div>Wed</div>
+                                        <div>Thu</div>
+                                        <div>Fri</div>
+                                        <div>Sat</div>
+                                    </div>
+                                    <div class="calendar-days" id="calendarDaysGrid">
+                                        <!-- Loaded dynamically -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Focus Side Panel -->
+                        <div class="col-3">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h3 class="card-title">Defense Strategy</h3>
+                                    <p class="card-subtitle">Recommended focus interventions.</p>
+                                </div>
+                                <div class="card-body">
+                                    <div class="defense-center">
+                                        <div class="focus-gauge-large">
+                                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                                <path class="circle" id="calFocusCircle" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                                <text x="18" y="20.35" class="percentage" id="calFocusPercentage">100%</text>
+                                            </svg>
+                                            <div class="gauge-caption">Focus Score</div>
+                                        </div>
+
+                                        <div class="divider"></div>
+
+                                        <h4 class="defense-section-title">Block Optimization</h4>
+                                        <div class="focus-recommendations-list" id="focusRecList">
+                                            <!-- Dynamic items -->
+                                        </div>
+
+                                        <div class="divider mt-4"></div>
+
+                                        <h4 class="defense-section-title">Meeting Pruner</h4>
+                                        <p class="small text-muted mb-2">Mark low-value syncs as declineable to save engineering hours.</p>
+                                        <div class="decline-meetings-list" id="declineMeetingsList">
+                                            <!-- Dynamic meetings -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. DELAY DETECTIVE & ANALYTICS -->
+                <section id="analytics" class="page-section">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Delay Detective Diagnostics</h1>
+                            <p class="page-subtitle">Trace project slips back to their original root cause via dynamic graph search.</p>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Root Cause Analysis Dashboard -->
+                        <div class="col-7">
+                            <div class="card h-100">
+                                <div class="card-header justify-between">
+                                    <div>
+                                        <h3 class="card-title">Dependency Bottleneck Solver</h3>
+                                        <p class="card-subtitle">Tracing the exact root path of critical path delays.</p>
+                                    </div>
+                                    <select class="form-control select-sm" id="detectiveTargetSelector" style="width: auto;">
+                                        <!-- Loaded dynamically with final milestones -->
+                                    </select>
+                                </div>
+                                <div class="card-body">
+                                    <div class="detective-graph-container" id="detectiveGraph">
+                                        <!-- Root cause diagram loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Team Bandwidth & Analytics charts -->
+                        <div class="col-5">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h3 class="card-title">Initiative Delay Heatmap</h3>
+                                    <p class="card-subtitle">Total cumulative delay generated per team.</p>
+                                </div>
+                                <div class="card-body chart-body">
+                                    <canvas id="teamDelayChart"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Downstream Risk Distribution</h3>
+                                    <p class="card-subtitle">Task dependencies by risk impact level.</p>
+                                </div>
+                                <div class="card-body chart-body">
+                                    <canvas id="riskDistributionChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- 5. TASK CREATION / EDITING MODAL -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Create New Task</h3>
+                <button class="modal-close" id="modalCloseBtn"><i data-lucide="x"></i></button>
+            </div>
+            <form id="taskForm" class="modal-form">
+                <input type="hidden" id="modalTaskId">
+                
+                <div class="form-group">
+                    <label for="taskName" class="form-label">Task Name</label>
+                    <input type="text" id="taskName" class="form-control" placeholder="e.g. Database Index Optimization" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label for="taskTeam" class="form-label">Owner Team</label>
+                        <select id="taskTeam" class="form-control" required>
+                            <option value="Platform">Platform</option>
+                            <option value="Backend">Backend</option>
+                            <option value="Frontend">Frontend</option>
+                            <option value="QA / Testing">QA / Testing</option>
+                            <option value="Security">Security</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Product">Product</option>
+                        </select>
+                    </div>
+                    <div class="form-group col">
+                        <label for="taskAssignee" class="form-label">Assignee</label>
+                        <input type="text" id="taskAssignee" class="form-control" placeholder="Jane Smith" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label for="taskStartDate" class="form-label">Start Date</label>
+                        <input type="date" id="taskStartDate" class="form-control" required>
+                    </div>
+                    <div class="form-group col">
+                        <label for="taskDuration" class="form-label">Duration (Days)</label>
+                        <input type="number" id="taskDuration" class="form-control" min="1" max="90" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskDependencies" class="form-label">Depends On</label>
+                    <select id="taskDependencies" class="form-control" multiple style="height: 100px;">
+                        <!-- Dynamically filled with list of other tasks -->
+                    </select>
+                    <small class="form-help">Hold Ctrl (Cmd) to select multiple dependencies.</small>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="btnCancelTask">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btnSubmitTask">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Logic Modules -->
+    <script src="js/engine.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
